@@ -1,5 +1,5 @@
 import { it, expect } from "vitest";
-import { mkdtemp, writeFile, readFile, rm, mkdir } from "node:fs/promises";
+import { mkdtemp, writeFile, readFile, readdir, rm, mkdir, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { run } from "../tooling/cli.ts";
@@ -78,4 +78,80 @@ it("rejects missing namespaces by default and supports explicit namespace fallba
   } finally {
     await rm(root, { force: true, recursive: true });
   }
+});
+/** A project with messages named like the files that compile writes. */
+async function project(output: unknown) {
+  const root = await mkdtemp(join(tmpdir(), "vibei18n-output-"));
+  const en = '{ "hello": "Hello {name}" }\n';
+  const tr = '{ "hello": "Merhaba {name}" }\n';
+  await mkdir(join(root, "locales"));
+  await symlink(join(root, "locales"), join(root, "linked"));
+  await writeFile(join(root, "locales/en.default.json"), en);
+  await writeFile(join(root, "locales/tr.default.json"), tr);
+  await writeFile(join(root, "app.ts"), "t('hello')");
+  await writeFile(
+    join(root, "config.json"),
+    JSON.stringify({
+      sourceLocale: "tr",
+      resources: [
+        { locale: "tr", file: "locales/tr.default.json" },
+        { locale: "en", file: "locales/en.default.json" },
+      ],
+      output,
+      sources: ["app.ts"],
+    }),
+  );
+  const messages: string[] = [];
+  return {
+    messages,
+    cli: (command: string) =>
+      run([command, "--config", join(root, "config.json")], (text) => messages.push(text)),
+    read: (file: string) => readFile(join(root, file), "utf8"),
+    async unchanged() {
+      expect((await readdir(join(root, "locales"))).sort()).toEqual([
+        "en.default.json",
+        "tr.default.json",
+      ]);
+      expect(await readFile(join(root, "locales/en.default.json"), "utf8")).toBe(en);
+      expect(await readFile(join(root, "locales/tr.default.json"), "utf8")).toBe(tr);
+      expect(await readFile(join(root, "app.ts"), "utf8")).toBe("t('hello')");
+    },
+    [Symbol.asyncDispose]: () => rm(root, { recursive: true, force: true }),
+  };
+}
+it.each([
+  ["compile", "locales", "tr.default.json"],
+  ["compile", "linked", "tr.default.json"],
+  ["extract", "locales/en.default.json", "en.default.json"],
+  ["generate", "app.ts", "app.ts"],
+])("%s into %s does not overwrite the files that it reads", async (command, output, file) => {
+  await using app = await project(output);
+  expect(await app.cli(command)).toBe(2);
+  expect(app.messages.at(-1)).toContain(file);
+  expect(app.messages.at(-1)).toContain("would overwrite");
+  await app.unchanged();
+});
+it("extract does not overwrite the types of generate", async () => {
+  await using app = await project("messages.gen.d.ts");
+  expect(await app.cli("generate")).toBe(0);
+  const types = await app.read("messages.gen.d.ts");
+  for (const command of ["extract", "compile", "pseudo"]) {
+    expect(await app.cli(command)).toBe(2);
+    expect(app.messages.at(-1)).toContain("messages.gen.d.ts");
+  }
+  expect(await app.read("messages.gen.d.ts")).toBe(types);
+});
+it("gives each command its own output", async () => {
+  await using app = await project({
+    generate: "messages.gen.d.ts",
+    compile: "compiled",
+    extract: "references.json",
+  });
+  for (const command of ["generate", "compile", "extract"]) expect(await app.cli(command)).toBe(0);
+  expect(await app.read("messages.gen.d.ts")).toContain('"hello"');
+  expect(JSON.parse(await app.read("compiled/en.default.json")).hello).toHaveLength(2);
+  expect(JSON.parse(await app.read("references.json"))).toHaveLength(1);
+  expect(await app.cli("pseudo")).toBe(2);
+  expect(app.messages.at(-1)).toContain("output.pseudo");
+  await app.unchanged();
 });
