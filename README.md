@@ -2,6 +2,8 @@
 
 **Every Language. One Framework.**
 
+> **Experimental.** For now this library only gets security fixes, fixes for data loss, and support for new vibe.js versions.
+
 ICU-powered internationalization for Vibe.js: app-scoped reactive locales, typed keys, generated ICU parameter schemas, atomic lazy loading, native Intl formatting, direction, routing, persistence, and catalog tooling.
 
 ```sh
