@@ -13,7 +13,10 @@ try {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],
     }),
-  )[0] as { filename: string; size: number; unpackedSize: number };
+  )[0] as { filename: string; size: number; unpackedSize: number; files: { path: string }[] };
+  // An app compiles a .vibe file itself, so one here would need the components that it imports.
+  const components = packed.files.filter(({ path }) => path.endsWith(".vibe"));
+  if (components.length) throw new Error(`The package ships ${components[0].path}.`);
   await writeFile(
     join(directory, "package.json"),
     JSON.stringify({

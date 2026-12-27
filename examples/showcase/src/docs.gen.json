@@ -355,11 +355,11 @@
       },
       {
         "kind": "text",
-        "text": "Install existing primitives through Vibecn's CLI, then copy `compositions/LanguageSwitcher.vibe` into the same UI directory. It accepts explicit locale items, translated labels and a locale-change callback. Combobox supplies search, active-descendant keyboard navigation and selection semantics. DirectionProvider receives i18n.dir. Avoid forcing a second direction context. The published Vibecn 0.3.0 bundled registry does not yet include language-switcher; no working published `add language-switcher` command is promised by this release."
+        "text": "Vibecn has a `language-switcher` block for this package. `vibecn add language-switcher` copies it into your app with the Combobox that it needs. It accepts explicit locale items, translated labels and a locale-change callback. Combobox supplies search, active-descendant keyboard navigation and selection semantics. DirectionProvider receives i18n.dir. Avoid forcing a second direction context. Vibecn 0.3.0 does not have the block yet; it comes with the next release."
       },
       {
         "kind": "text",
-        "text": "Existing Button/Input/Field labels come from t(). Calendar accepts locale and a label, and keeps date-only values as YYYY-MM-DD. Dialog content slots accept translated text; disable its fixed English close control and supply a translated DialogClose. Combobox's optional default trigger/clear labels are English; the composition disables those controls and uses a translated input label. No mandatory VibeI18n dependency is added to existing primitives."
+        "text": "Existing Button/Input/Field labels come from t(). Calendar accepts locale and a label, and keeps date-only values as YYYY-MM-DD. Dialog content slots accept translated text; disable its fixed English close control and supply a translated DialogClose. Combobox's optional default trigger/clear labels are English; the block disables those controls and uses a translated input label. No mandatory VibeI18n dependency is added to existing primitives."
       },
       {
         "kind": "heading",
