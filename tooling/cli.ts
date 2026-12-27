@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { realpathSync } from "node:fs";
-import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { readFile, writeFile, mkdir, realpath } from "node:fs/promises";
 import { resolve, dirname } from "node:path";
 import { pathToFileURL } from "node:url";
 import { loadConfig, checkResources } from "./config.ts";
@@ -40,8 +40,15 @@ export async function run(
       if (diagnostics.length) return 1;
       if (command === "check") return 0;
     }
-    const target = config.output;
-    if (!target) throw new Error("Config needs output for generated artifacts.");
+    const target = typeof config.output === "object" ? config.output[command] : config.output;
+    if (!target) throw new Error(`Config needs output.${command}, the path of its artifacts.`);
+    // Only generate writes TypeScript, so a path that two commands share would lose one artifact.
+    if ((command === "generate") !== /\.[cm]?ts$/.test(target))
+      throw new Error(
+        `${command} cannot write to ${target}: only generate writes a .ts file. Set a path for each command, such as "output": { "generate": "messages.gen.d.ts", "compile": "compiled", "pseudo": "pseudo", "extract": "references.json" }.`,
+      );
+    const files = new Map<string, string>();
+    let summary: string;
     if (command === "extract") {
       const references = (
         await Promise.all(
@@ -50,14 +57,9 @@ export async function run(
           ),
         )
       ).flat();
-      await mkdir(dirname(target), { recursive: true });
-      await writeFile(target, JSON.stringify(references, null, 2) + "\n");
-      output(
-        `${references.length} references (${references.filter((r) => r.dynamic).length} dynamic)`,
-      );
-      return 0;
-    }
-    if (command === "generate") {
+      files.set(target, JSON.stringify(references, null, 2) + "\n");
+      summary = `${references.length} references (${references.filter((r) => r.dynamic).length} dynamic)`;
+    } else if (command === "generate") {
       const schemas = [...catalogs]
         .filter(([id]) => id.startsWith(`${config.sourceLocale}:`))
         .map(([id, catalog], index) => {
@@ -79,27 +81,38 @@ export async function run(
         imported = true;
         return true;
       });
-      await mkdir(dirname(target), { recursive: true });
-      await writeFile(target, unique.join("\n"));
-      output(`Generated ${target}`);
-      return 0;
+      files.set(target, unique.join("\n"));
+      summary = `Generated ${target}`;
+    } else {
+      for (const [id, catalog] of catalogs) {
+        if (command === "pseudo" && !id.startsWith(`${config.sourceLocale}:`)) continue;
+        const filename = `${command === "pseudo" ? (args.includes("--rtl") ? "en-XB" : "en-XA") : id.slice(0, id.indexOf(":"))}.${id.slice(id.indexOf(":") + 1)}.json`;
+        files.set(
+          resolve(target, filename),
+          JSON.stringify(
+            command === "compile"
+              ? compileCatalog(catalog, { rich: args.includes("--rich") })
+              : pseudoCatalog(catalog, { rtl: args.includes("--rtl") }),
+            null,
+            2,
+          ) + "\n",
+        );
+      }
+      summary = `Wrote ${command} catalogs to ${target}`;
     }
-    await mkdir(target, { recursive: true });
-    for (const [id, catalog] of catalogs) {
-      if (command === "pseudo" && !id.startsWith(`${config.sourceLocale}:`)) continue;
-      const filename = `${command === "pseudo" ? (args.includes("--rtl") ? "en-XB" : "en-XA") : id.slice(0, id.indexOf(":"))}.${id.slice(id.indexOf(":") + 1)}.json`;
-      await writeFile(
-        resolve(target, filename),
-        JSON.stringify(
-          command === "compile"
-            ? compileCatalog(catalog, { rich: args.includes("--rich") })
-            : pseudoCatalog(catalog, { rtl: args.includes("--rtl") }),
-          null,
-          2,
-        ) + "\n",
-      );
+    const real = (file: string) => realpath(file).catch(() => file);
+    const inputs = [...config.resources.map(({ file }) => file), ...(config.sources ?? [])];
+    const read = new Set(await Promise.all(inputs.map(real)));
+    for (const file of files.keys())
+      if (read.has(await real(file)))
+        throw new Error(
+          `${command} would overwrite ${file}, a file of resources or sources. Set another output.`,
+        );
+    for (const [file, text] of files) {
+      await mkdir(dirname(file), { recursive: true });
+      await writeFile(file, text);
     }
-    output(`Wrote ${command} catalogs to ${target}`);
+    output(summary);
     return 0;
   } catch (error) {
     output(

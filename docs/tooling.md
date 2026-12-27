@@ -13,7 +13,18 @@ vibei18n extract
 
 Exit 0 means success, 1 validation failure, 2 usage/configuration/I/O failure. `--json` returns structured diagnostics for check and structured errors. Other successful commands print artifact summaries. Check detects invalid JSON, duplicate JSON properties, malformed catalogs, missing/extra keys, invalid ICU, required other branches, incompatible parameter uses, parameter mismatches, invalid locale syntax, and duplicate locale/namespace resources. Diagnostics include file and key, plus offsets when available. Catalog arrays must be genuine FormatJS AST resources. Well-formed locale syntax and host Intl locale support are checked; no embedded IANA registry is maintained. Tooling bounds AST analysis to 64 nested levels.
 
-Generate writes a .d.ts to config.output. Compile writes flat-key pre-parsed AST JSON into config.output as a directory. Plain-text compilation preserves markup-looking text as literal content; use compile --rich or compileCatalog(catalog, { rich: true }) for namespaces consumed through rich(). Pseudo also uses an output directory and emits en-XA.default.json or en-XB.default.json from source catalogs. Change output appropriately for each command. Existing artifact files are overwritten; source catalogs are never targets unless explicitly misconfigured.
+Each command writes to its own output, relative to the config file:
+
+```json
+"output": {
+  "generate": "src/messages.gen.d.ts",
+  "compile": "dist/messages",
+  "pseudo": "dist/pseudo",
+  "extract": "dist/references.json"
+}
+```
+
+A config for one command can name a single path instead, such as `"output": "src/messages.gen.d.ts"`. Generate writes a .ts file and extract a JSON file. Compile writes flat-key pre-parsed AST JSON into a directory. Plain-text compilation preserves markup-looking text as literal content; use compile --rich or compileCatalog(catalog, { rich: true }) for namespaces consumed through rich(). Pseudo also writes into a directory and emits en-XA.default.json or en-XB.default.json from source catalogs. Existing artifact files are overwritten. A command writes nothing and exits with 2 when its output would replace a file of resources or sources, or when a command other than generate has a .ts path.
 
 ## Extraction
 

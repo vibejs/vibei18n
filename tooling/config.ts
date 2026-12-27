@@ -13,7 +13,8 @@ export interface Resource {
 export interface Config {
   sourceLocale: string;
   resources: readonly Resource[];
-  output?: string;
+  /** A path for each command, or one path when a config serves one command. */
+  output?: string | Readonly<Record<string, string>>;
   sources?: readonly string[];
   allowMissingNamespaces?: boolean;
 }
@@ -29,6 +30,7 @@ export async function loadConfig(file: string): Promise<Config> {
   )
     throw new TypeError("Config needs sourceLocale and resources.");
   const config = data as Config;
+  const path = (value: string) => resolve(dirname(file), value);
   const tag = (value: string) => {
     try {
       return canonicalLocale(value);
@@ -55,10 +57,16 @@ export async function loadConfig(file: string): Promise<Config> {
     resources: config.resources.map((resource) => ({
       ...resource,
       locale: tag(resource.locale),
-      file: resolve(dirname(file), resource.file),
+      file: path(resource.file),
     })),
-    output: config.output ? resolve(dirname(file), config.output) : undefined,
-    sources: config.sources?.map((source) => resolve(dirname(file), source)),
+    output:
+      config.output &&
+      (typeof config.output === "string"
+        ? path(config.output)
+        : Object.fromEntries(
+            Object.entries(config.output).map(([command, value]) => [command, path(value)]),
+          )),
+    sources: config.sources?.map(path),
   };
 }
 export async function checkResources(
