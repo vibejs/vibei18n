@@ -25,7 +25,7 @@ try {
       type: "module",
       dependencies: {
         "@usevibejs/i18n": `file:${join(directory, packed.filename)}`,
-        "@usevibejs/ui": "0.1.0",
+        "@usevibejs/ui": "0.2.0",
       },
     }),
   );

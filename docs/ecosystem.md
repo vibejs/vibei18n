@@ -1,6 +1,6 @@
 # Ecosystem integrations
 
-VibeI18n has only a Vibe.js peer for ordinary runtime use. Vibecn, Form, Table, Auth, Query and Use remain optional. The showcase uses published UI/compiler 0.1.0, Vibecn 0.3.0 source, Form 0.1.1 and Table 0.1.1.
+VibeI18n has only a Vibe.js peer for ordinary runtime use. Vibecn, Form, Table, Auth, Query and Use remain optional. The showcase uses published UI/compiler 0.2.0, Vibecn 0.3.0 source, Form 0.1.1 and Table 0.1.1.
 
 ## Vibecn
 

@@ -2,7 +2,7 @@
 
 VibeI18n brings ICU-powered, reactive internationalization to Vibe.js. Every Language. One Framework.
 
-Install `@usevibejs/i18n` alongside `@usevibejs/ui`. Use matching UI and compiler versions. Node 24.15+ or 26+ is supported; browsers need native Intl and full locale data. This release targets client-rendered Vibe.js 0.1.0.
+Install `@usevibejs/i18n` alongside `@usevibejs/ui`. Use matching UI and compiler versions. Node 24.15+ or 26+ is supported; browsers need native Intl and full locale data. This release targets client-rendered Vibe.js 0.2.
 
 ## Create an instance
 

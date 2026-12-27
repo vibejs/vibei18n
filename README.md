@@ -46,7 +46,7 @@ pnpm bench         # Measured lookup/ICU/formatter/switch benchmarks
 
 Documentation: [Getting started](docs/getting-started.md), [catalogs and loaders](docs/core.md), [formatting](docs/formatting.md), [type safety](docs/type-safety.md), [routing, direction and persistence](docs/advanced.md), [tooling](docs/tooling.md), [security and performance](docs/security-performance.md), [ecosystem](docs/ecosystem.md), [API reference](docs/reference.md), [verified framework investigation](docs/research.md).
 
-Exports: `@usevibejs/i18n`, `/core`, `/router`, `/tooling`, `/vite`. CLI: `vibei18n check|generate|compile|pseudo|extract`. The browser runtime does not load Node/tooling dependencies. The framework-independent core imports no Vibe.js. Vibe.js 0.1.0 and full native Intl are required for the adapter; `.vibe` type checking uses the public TypeScript 7.1 content mapper.
+Exports: `@usevibejs/i18n`, `/core`, `/router`, `/tooling`, `/vite`. CLI: `vibei18n check|generate|compile|pseudo|extract`. The browser runtime does not load Node/tooling dependencies. The framework-independent core imports no Vibe.js. Vibe.js 0.2 and full native Intl are required for the adapter; `.vibe` type checking uses the public TypeScript 7.1 content mapper.
 
 The ten-language showcase uses example translations, not certified or human-reviewed production translations. Authentication flows are local UI previews. See the documentation for extraction, rich-component rendering and watch-mode limits. Nothing in this repository publishes or deploys a release automatically.
 

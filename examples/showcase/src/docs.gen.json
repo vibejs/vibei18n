@@ -9,7 +9,7 @@
       },
       {
         "kind": "text",
-        "text": "Install `@usevibejs/i18n` alongside `@usevibejs/ui`. Use matching UI and compiler versions. Node 24.15+ or 26+ is supported; browsers need native Intl and full locale data. This release targets client-rendered Vibe.js 0.1.0."
+        "text": "Install `@usevibejs/i18n` alongside `@usevibejs/ui`. Use matching UI and compiler versions. Node 24.15+ or 26+ is supported; browsers need native Intl and full locale data. This release targets client-rendered Vibe.js 0.2."
       },
       {
         "kind": "heading",
@@ -329,7 +329,7 @@
       },
       {
         "kind": "text",
-        "text": "Tokens are strings or `{ type: 'tag', name, children }`. Only explicit allowed names have formatter callbacks. Unknown tags fail formatting. Tokens contain no URLs, executable callbacks, HTML attributes or framework render objects. Map allowed names to fixed application-owned elements and safe application-owned URLs with declarative .vibe composition. Do not assign translated strings to HTML. Arbitrary rich-component rendering is intentionally not provided because Vibe.js 0.1 has no supported public render-function API. Nested token structures are supported by the API; the consumer owns declarative rendering depth."
+        "text": "Tokens are strings or `{ type: 'tag', name, children }`. Only explicit allowed names have formatter callbacks. Unknown tags fail formatting. Tokens contain no URLs, executable callbacks, HTML attributes or framework render objects. Map allowed names to fixed application-owned elements and safe application-owned URLs with declarative .vibe composition. Do not assign translated strings to HTML. Arbitrary rich-component rendering is intentionally not provided because Vibe.js has no supported public render-function API. Nested token structures are supported by the API; the consumer owns declarative rendering depth."
       },
       {
         "kind": "heading",
@@ -355,7 +355,7 @@
     "blocks": [
       {
         "kind": "text",
-        "text": "VibeI18n has only a Vibe.js peer for ordinary runtime use. Vibecn, Form, Table, Auth, Query and Use remain optional. The showcase uses published UI/compiler 0.1.0, Vibecn 0.3.0 source, Form 0.1.1 and Table 0.1.1."
+        "text": "VibeI18n has only a Vibe.js peer for ordinary runtime use. Vibecn, Form, Table, Auth, Query and Use remain optional. The showcase uses published UI/compiler 0.2.0, Vibecn 0.3.0 source, Form 0.1.1 and Table 0.1.1."
       },
       {
         "kind": "heading",

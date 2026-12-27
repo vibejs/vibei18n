@@ -8,7 +8,7 @@ Messages are untrusted text. No eval, Function constructor, HTML insertion or tr
 const tokens = i18n.rich("terms", { product: "Atlas" }, ["strong", "link"]);
 ```
 
-Tokens are strings or `{ type: 'tag', name, children }`. Only explicit allowed names have formatter callbacks. Unknown tags fail formatting. Tokens contain no URLs, executable callbacks, HTML attributes or framework render objects. Map allowed names to fixed application-owned elements and safe application-owned URLs with declarative .vibe composition. Do not assign translated strings to HTML. Arbitrary rich-component rendering is intentionally not provided because Vibe.js 0.1 has no supported public render-function API. Nested token structures are supported by the API; the consumer owns declarative rendering depth.
+Tokens are strings or `{ type: 'tag', name, children }`. Only explicit allowed names have formatter callbacks. Unknown tags fail formatting. Tokens contain no URLs, executable callbacks, HTML attributes or framework render objects. Map allowed names to fixed application-owned elements and safe application-owned URLs with declarative .vibe composition. Do not assign translated strings to HTML. Arbitrary rich-component rendering is intentionally not provided because Vibe.js has no supported public render-function API. Nested token structures are supported by the API; the consumer owns declarative rendering depth.
 
 ## Caching
 
