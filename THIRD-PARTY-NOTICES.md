@@ -76,7 +76,7 @@ SOFTWARE.
 
 ## Vibecn source compositions
 
-The showcase includes source installed from @usevibejs/vibecn 0.3.0. Retained headers and the full upstream MIT notices are in examples/showcase/vibecn.LICENSE. Applications copying the composition must retain that file and installed primitive headers.
+The showcase includes source installed from @usevibejs/vibecn 0.3.0. Retained headers and the full upstream MIT notices are in examples/showcase/vibecn.LICENSE.
 
 ## @formatjs/fast-memoize 3.1.7
 
