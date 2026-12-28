@@ -1,6 +1,6 @@
 # VibeI18n
 
-**Every Language. One Framework.**
+**Internationalization for vibe.js with ICU messages.**
 
 > **Experimental.** For now this library only gets security fixes, fixes for data loss, and support for new vibe.js versions.
 
