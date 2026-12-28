@@ -1,7 +1,7 @@
 {
   "name": "@usevibejs/i18n",
   "version": "0.1.0",
-  "description": "Every Language. One Framework. ICU-powered internationalization for vibe.js. Experimental.",
+  "description": "Internationalization for vibe.js with ICU messages. Experimental.",
   "license": "MIT",
   "repository": {
     "type": "git",
